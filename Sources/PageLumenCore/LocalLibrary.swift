@@ -140,12 +140,17 @@ public final class LocalDocumentRepository: DocumentRepository, @unchecked Senda
 
     private static func snippet(for text: String, terms: [String]) -> String {
         let normalized = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard let term = terms.first, let range = normalized.lowercased().range(of: term) else {
+        guard let term = terms.first,
+              let range = normalized.range(of: term, options: .caseInsensitive) else {
             return String(normalized.prefix(160))
         }
+        // Compute offsets in `normalized` itself: lowercasing can change the
+        // character count (for example, Turkish İ expands to i + combining dot),
+        // which previously produced out-of-range or misleading snippet slices.
         let start = normalized.distance(from: normalized.startIndex, to: range.lowerBound)
+        let matchLength = normalized.distance(from: range.lowerBound, to: range.upperBound)
         let lower = max(0, start - 60)
-        let upper = min(normalized.count, start + term.count + 100)
+        let upper = min(normalized.count, start + matchLength + 100)
         let lowerIndex = normalized.index(normalized.startIndex, offsetBy: lower)
         let upperIndex = normalized.index(normalized.startIndex, offsetBy: upper)
         return String(normalized[lowerIndex..<upperIndex])

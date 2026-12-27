@@ -109,7 +109,12 @@ enum AccessibleStyle {
 
     /// A brighter border used for hover/focus rings.
     static var focusBorder: Color {
-        boostContrast ? Color.white : accentBright.opacity(0.75)
+        boostContrast
+            ? adaptive(
+                light: NSColor(red: 0.08, green: 0.10, blue: 0.16, alpha: 1),
+                dark: NSColor(red: 0.98, green: 0.985, blue: 1.0, alpha: 1)
+            )
+            : accentBright.opacity(0.75)
     }
 
     // MARK: - Status Colors

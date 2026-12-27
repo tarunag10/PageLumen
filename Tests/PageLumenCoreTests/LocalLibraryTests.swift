@@ -26,6 +26,28 @@ final class LocalLibraryTests: XCTestCase {
         XCTAssertLessThanOrEqual(try repository.search(query: "document", limit: 1).count, 1)
     }
 
+    func testSearchSnippetHandlesUnicodeExpansionWithoutOutOfRangeIndices() throws {
+        let persisting = FilePersisting(fileURL: FileManager.default.temporaryDirectory.appendingPathComponent("pagelumen-library-\(UUID().uuidString).json"))
+        let block = TextBlock(
+            pageNumber: 1,
+            type: .paragraph,
+            text: "İİİİİİİİİİ hello world",
+            bounds: BoundingBox(x: 0, y: 0, width: 200, height: 20),
+            confidence: 0.9
+        )
+        let document = ReaderDocument(
+            title: "Turkish text",
+            sourceType: .sample,
+            pages: [ReaderPage(pageNumber: 1, size: PageSize(width: 400, height: 600), blocks: [block])]
+        )
+        try persisting.save(document)
+
+        let results = try LocalDocumentRepository(persisting: persisting, keepSearchableLocalCopies: true)
+            .search(query: "hello", limit: 10)
+
+        XCTAssertEqual(results.first?.snippet, "İİİİİİİİİİ hello world")
+    }
+
     func testUnresolvedFindingCountMatchesReviewEngine() throws {
         let document = SampleDataFactory.makeDemoDocument()
         let persisting = FilePersisting(fileURL: FileManager.default.temporaryDirectory.appendingPathComponent("pagelumen-library-\(UUID().uuidString).json"))
