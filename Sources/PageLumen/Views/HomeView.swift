@@ -309,7 +309,15 @@ struct HomeView: View {
     private func announceDropResult(count: Int) {
         guard count > 0 else { return }
         let announcement = "Imported \(count) file\(count == 1 ? "" : "s")"
-        let target: Any = (NSApp.mainWindow ?? NSApp.mainMenu?.items.first?.view ?? NSApp) as Any
+        let application = NSApplication.shared
+        let target: Any
+        if let window = application.mainWindow {
+            target = window
+        } else if let menuView = application.mainMenu?.items.first?.view {
+            target = menuView
+        } else {
+            target = application
+        }
         NSAccessibility.post(
             element: target,
             notification: .announcementRequested,

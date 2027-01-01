@@ -15,5 +15,5 @@ fi
 REPORT_PATH="docs/coverage-report-2026-08-20.txt"
 xcrun llvm-cov report "$TEST_BINARY" -instr-profile "$PROFDATA" \
   Sources/PageLumenCore Sources/PageLumen Tests/PageLumenTests | tee "$REPORT_PATH"
-rg -q '^TOTAL' "$REPORT_PATH"
+grep -q '^TOTAL' "$REPORT_PATH"
 echo "Coverage report written to $REPORT_PATH"
